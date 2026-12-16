@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: frontend
+    tier: frontend
+    project: digital-library
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+        tier: frontend
+        project: digital-library
+    spec:
+      containers:
+      - name: frontend
+        image: {{ .Values.image.registry }}/{{ .Values.services.frontend.image }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.services.frontend.port }}
+        env:
+        - name: AUTH_SERVICE_URL
+          value: "http://auth-service:5001"
+        - name: BOOK_SERVICE_URL
+          value: "http://book-service:5002"
+        - name: BORROW_SERVICE_URL
+          value: "http://borrow-service:5003"
+        - name: FLASK_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: FLASK_SECRET_KEY
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.services.frontend.port }}
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.services.frontend.port }}
+          initialDelaySeconds: 10
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: {{ .Values.namespace }}
+spec:
+  type: {{ .Values.services.frontend.type }}
+  selector:
+    app: frontend
+  ports:
+  - port: {{ .Values.services.frontend.servicePort }}
+    targetPort: {{ .Values.services.frontend.port }}

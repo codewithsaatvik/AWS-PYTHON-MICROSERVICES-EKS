@@ -1,0 +1,42 @@
+namespace: library
+
+image:
+  registry: 139826823302.dkr.ecr.us-east-1.amazonaws.com
+  tag: "4"
+  pullPolicy: Always
+
+mysql:
+  image: digital-library/database
+  port: 3306
+  rootPassword: root
+  database: digital_library
+
+appConfig:
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_NAME: digital_library
+  DB_USER: root
+
+appSecret:
+  DB_PASSWORD: root
+  FLASK_SECRET_KEY: replace-this-for-lab
+
+services:
+  auth:
+    name: auth-service
+    image: digital-library/auth-service
+    port: 5001
+  book:
+    name: book-service
+    image: digital-library/book-service
+    port: 5002
+  borrow:
+    name: borrow-service
+    image: digital-library/borrow-service
+    port: 5003
+  frontend:
+    name: frontend
+    image: digital-library/frontend
+    port: 5000
+    servicePort: 80
+    type: LoadBalancer
