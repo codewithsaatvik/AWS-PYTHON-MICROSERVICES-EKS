@@ -31,12 +31,10 @@ This was built in stages rather than all at once. Each stage added one layer:
 | 6. Observability | Prometheus and Grafana via `kube-prometheus-stack` |
 
 The stage 1 images are still published on Docker Hub as
-[`dinesh78900/pyapp`](https://hub.docker.com/r/dinesh78900/pyapp/tags) — one tag
 per service (`frontend`, `auth_image`, `book_image`, `borrow_image`, `db_image`)
 from before the move to ECR.
 
 The same application also runs on Azure AKS — see
-[digital-library-azure-aks](https://github.com/dinesh4567/digital-library-azure-aks)
 for the provider-by-provider comparison.
 
 
